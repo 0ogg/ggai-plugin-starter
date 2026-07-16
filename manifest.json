@@ -1,0 +1,9 @@
+{
+  "id": "ggai-starter-plugin",
+  "name": "GGAI Starter Plugin",
+  "version": "0.0.1",
+  "minAppVersion": "1.0.0",
+  "description": "GGAI Core / Stella Engine 연동 플러그인 스타터. id·name·description 을 자기 것으로 바꾸세요.",
+  "author": "",
+  "isDesktopOnly": false
+}
