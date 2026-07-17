@@ -39,6 +39,21 @@ export interface StellaSettingsPanel {
 
 // ─── 생성 과정 개입 (실행 면) ───
 
+/**
+ * 세션창 하단 확장 버튼(퍼즐) 트레이에 넣는 조작 액션.
+ * 확장이 세션 화면에 자체 버튼/툴바/모달을 직접 붙이는 대신 쓰는 공용 진입점.
+ * 상세 규약: docs/stella-extension-hooks.md "조작 UI — 두 가지 선택지"
+ */
+export interface StellaSessionAction {
+  /** 확장 안에서 유일한 id */
+  id: string;
+  /** 트레이에 표시할 이름 */
+  title: string;
+  /** Lucide 아이콘 이름. 생략 시 puzzle */
+  icon?: string;
+  run(input: { plugin: unknown; sessionFile: string }): void | Promise<void>;
+}
+
 export interface StellaGenerationCompleteInput {
   plugin: unknown;
   /** 세션 파일 경로 */
@@ -103,6 +118,11 @@ export interface StellaExtension {
    * docs/stella-extension-hooks.md 의 안내대로 스텔라 레포 타입을 확인할 것.
    */
   selectLorebooks?: (input: unknown) => Promise<unknown[]>;
+  /**
+   * 세션창 하단 확장 버튼(퍼즐) 트레이에 넣을 조작 액션들.
+   * 등록하면 스텔라가 버튼 노출/메뉴/에러 처리를 알아서 한다.
+   */
+  sessionActions?: StellaSessionAction[];
 }
 
 // ─── 스텔라 플러그인 공개 표면 ───
