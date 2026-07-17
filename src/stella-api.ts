@@ -52,20 +52,49 @@ export interface StellaGenerationCompleteInput {
   profile: unknown;
 }
 
+/**
+ * 컨텍스트 기여 — 외부 확장이 원하는 텍스트를 전송본의 원하는 위치에 넣는
+ * **유일한 진입점**. 엔진이 가상 로어북 상시 엔트리로 감싸 삽입하므로
+ * 미리보기·생성·토큰 예산에 자동으로 동일 반영된다.
+ * 상세 규약: docs/stella-extension-hooks.md
+ */
+export interface StellaCustomContext {
+  slot: "custom";
+  /** 삽입할 텍스트. 빈 문자열이면 무시된다. */
+  text: string;
+  /** 디버깅/로그 표시명. 생략 시 확장 id. */
+  name?: string;
+  /** 삽입 위치 (ST 로어북 position 의미). 기본 "after_char" (캐릭터 설명 뒤). */
+  position?: "before_char" | "after_char" | "before_examples" | "after_examples" | "at_depth";
+  /** position="at_depth" 일 때 히스토리 끝에서의 깊이. 기본 4. */
+  depth?: number;
+  /** position="at_depth" 일 때 메시지 역할. 기본 "system". */
+  role?: "system" | "user" | "assistant";
+  /** 같은 위치 내 정렬 — 큰 값이 우선. 다른 확장과의 배치 조정용. 기본 100. */
+  order?: number;
+}
+
+export interface StellaContextInput {
+  plugin: unknown;
+  /** 세션 파일 경로 */
+  sessionFile: string;
+  session: unknown;
+  /** 컨텍스트를 만드는 지점(이어쓰기가 보낼 리프 노드 id) */
+  leafId: string;
+  settings: Record<string, unknown>;
+}
+
 export interface StellaExtension {
   /** 자기 플러그인 id 로 네임스페이스한 고유 id (예: "my-plugin:foo") */
   id: string;
   /**
-   * 전송본 컨텍스트 기여. 슬롯("summary"|"phone")은 엔진이 정의하며 새 슬롯은
-   * 엔진 쪽에 실제 소비자가 생겨야 추가된다 — 외부 확장은 보통 쓸 일이 없다.
+   * 전송본 컨텍스트 기여. 외부 확장은 `slot: "custom"` 만 쓴다
+   * ("summary"/"phone" 은 스텔라 내장 기능 전용 슬롯).
+   * 매 생성·미리보기마다 호출되므로 무거운 조회는 캐시할 것.
    */
-  contributeContext?(input: {
-    plugin: unknown;
-    sessionFile: string;
-    session: unknown;
-    leafId: string;
-    settings: Record<string, unknown>;
-  }): Array<{ slot: string; text: string }> | Promise<Array<{ slot: string; text: string }>>;
+  contributeContext?(
+    input: StellaContextInput
+  ): StellaCustomContext[] | Promise<StellaCustomContext[]>;
   /** 생성 완료 직후 자동 실행 (병렬, 에러 격리 — 실패해도 생성 저장을 막지 않음). */
   onGenerationComplete?(input: StellaGenerationCompleteInput): void | Promise<void>;
   /**

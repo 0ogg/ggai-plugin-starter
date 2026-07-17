@@ -25,7 +25,7 @@ description: GGAI Core 를 활용하거나 GGAI Stella Engine 과 연동하는 �
 |---|---|
 | AI 호출 전반 (chat/스트리밍/generate/이미지/TTS/에이전트/도구/토큰/취소) | `docs/ggai-core-api.md` |
 | 스텔라 확장 탭에 설정 UI 추가 | `docs/stella-settings-panel.md` |
-| 스텔라 생성 완료 후 자동 실행, 로어북 선택 대체 | `docs/stella-extension-hooks.md` |
+| **스텔라 컨텍스트(전송본)에 텍스트 삽입**, 생성 완료 후 자동 실행, 로어북 선택 대체 | `docs/stella-extension-hooks.md` |
 
 타입과 접근 헬퍼는 이미 있다:
 - `src/ggai-core-api.ts` — GGAI Core 공개 타입 전체 + `getGGAICore(app)`
@@ -47,10 +47,15 @@ description: GGAI Core 를 활용하거나 GGAI Stella Engine 과 연동하는 �
    패널 `order` 는 100 이상 (내장이 0~99).
 6. **저장 격리**: 스텔라 확장 패널의 상태 저장은 `ctx.getPanelData`/`setPanelData` 만.
    `ctx.patchSettings` 는 스텔라 내장 전용이라 절대 쓰지 않는다.
-7. **스텔라 내부 데이터(session.json, scenario.json 등)를 직접 읽거나 고치지 않는다.**
-   공개 이음새(패널 저장 칸, 생성 완료 훅 입력값)로 충분하지 않은 요구가 나오면
-   구현 전에 사용자에게 알리고 확인받는다.
-8. 사용자 노출 텍스트는 한국어, 코드 식별자·파일명은 영어.
+7. **컨텍스트 삽입 진입점은 하나** — 스텔라의 전송본에 텍스트를 넣을 때는
+   `contributeContext` + `slot: "custom"` 만 쓴다 (배치는 position/depth/role/order
+   필드로 지정, `docs/stella-extension-hooks.md`). 프롬프트 세트 조작, 로어북 파일
+   생성, `selectLorebooks` 대체를 통한 우회 삽입 등 자체 삽입 경로를 만들지 않는다.
+   `"summary"`/`"phone"` 슬롯은 스텔라 내장 전용이라 쓰지 않는다.
+8. **스텔라 내부 데이터(session.json, scenario.json 등)를 직접 읽거나 고치지 않는다.**
+   공개 이음새(패널 저장 칸, 컨텍스트 기여, 생성 완료 훅 입력값)로 충분하지 않은
+   요구가 나오면 구현 전에 사용자에게 알리고 확인받는다.
+9. 사용자 노출 텍스트는 한국어, 코드 식별자·파일명은 영어.
 
 ## 완료 체크리스트
 
