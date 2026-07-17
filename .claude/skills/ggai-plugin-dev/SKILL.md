@@ -54,8 +54,9 @@ description: GGAI Core 를 활용하거나 GGAI Stella Engine 과 연동하는 �
    `"summary"`/`"phone"` 슬롯은 스텔라 내장 전용이라 쓰지 않는다.
 8. **조작 UI 도 진입점 두 가지뿐** — 사용자가 누를 버튼이 필요하면
    ① `sessionActions`(스텔라 하단 확장 버튼 트레이) 또는 ② 옵시디언 명령
-   (`addCommand` — 사용자가 모바일 툴바/Commander 로 배치, PC 세션창 상단 바에도
-   자동 표시) 중에서 고른다 (`docs/stella-extension-hooks.md` "조작 UI" 참조).
+   (`addCommand` — 사용자가 Commander/모바일 툴바로 배치. Commander 페이지 헤더
+   버튼은 제목줄을 꺼 둔 PC 세션창 상단에도 스텔라가 미러 표시) 중에서 고른다
+   (`docs/stella-extension-hooks.md` "조작 UI" 참조).
    세션 화면에 자체 버튼/툴바/패널/모달을 직접 붙이지 않는다.
 9. **스텔라 내부 데이터(session.json, scenario.json 등)를 직접 읽거나 고치지 않는다.**
    공개 이음새(패널 저장 칸, 컨텍스트 기여, 조작 액션, 생성 완료 훅 입력값)로
