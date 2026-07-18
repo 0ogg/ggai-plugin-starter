@@ -127,6 +127,63 @@ export interface StellaExtension {
 
 // ─── 스텔라 플러그인 공개 표면 ───
 
+// ─── 로어북 활용 (선택) ───
+
+/**
+ * 스텔라 로어북(월드 인포/용어집) — 필요한 최소 형태만 느슨하게 선언.
+ * 전체 스키마는 스텔라 레포 `로어북 스펙.md` / `src/types/lorebook.ts` 참조.
+ * `plugin.store` 로 읽어와 로어북 허브에 그대로 넘길 때만 쓴다.
+ */
+export interface StellaLorebook {
+  meta: { id: string; name: string; [k: string]: unknown };
+  entries: Array<Record<string, unknown>>;
+}
+
+/** `store.getLorebooks()` 의 목록 항목. */
+export interface StellaLorebookListItem {
+  lorebookFile: string;
+  lorebook: StellaLorebook;
+}
+
+/**
+ * 로어북 허브 입력 — 내 확장이 스스로 돌리는 AI 작업(번역/요약/분석 등)에
+ * 사용자의 로어북(용어집)을 붙일 때 쓴다. 상세: docs/stella-lorebook.md.
+ */
+export interface StellaLorebookTaskInput {
+  /** 세션 파일 경로. 세션과 무관한 실행이면 "" (전역 설정으로 판단). */
+  sessionFile: string;
+  /** 대상 로어북들 (store 로 읽어 넘긴다). */
+  books: StellaLorebook[];
+  /** 매칭/선별 대상 본문 (번역 원문, 분석 대상 등). */
+  scanText: string;
+  /** 이 로어북이 함께 쓰일 내 작업 프롬프트 전문 — AI 선별이 "어떤 작업인지" 판단에 쓴다. */
+  taskPrompt: string;
+  /** AI 호출 로그용 작업 이름 (예: "번역"). */
+  taskLabel: string;
+}
+
+/**
+ * 훅 입력의 `plugin`(느슨한 unknown)을 캐스팅해 쓰는 스텔라 플러그인 인스턴스의
+ * 일부. 로어북 읽기(store)와 로어북 허브(lorebookPlus)만 최소로 선언한다.
+ * 내부 파일을 직접 뒤지는 용도가 아니라, 공개된 조회와 허브만 쓴다.
+ */
+export interface StellaPluginLorebookAccess {
+  store: {
+    getLorebooks(): Promise<StellaLorebookListItem[]>;
+    getLorebookById(id: string): Promise<StellaLorebookListItem | null>;
+  };
+  lorebookPlus: {
+    /**
+     * 로어북을 쓰는 확장의 단일 허브 — 본문에 대한 키워드 매칭 텍스트를 만들되,
+     * 사용자가 "AI 선별을 다른 확장에도 적용"을 켜 두었으면 선별 결과를 합쳐 준다.
+     * 로어북 파일을 직접 파싱하지 말고 이 함수를 지나가야 그 설정이 자동 반영된다.
+     */
+    buildTaskLorebookText(input: StellaLorebookTaskInput): Promise<string>;
+  };
+}
+
+// ─── 스텔라 플러그인 공개 표면 ───
+
 export interface StellaEngineApi {
   /** 확장 탭 설정 패널 등록. 반환 함수 = 해제 (onunload 에서 호출). */
   registerSettingsPanel(panel: StellaSettingsPanel): () => void;

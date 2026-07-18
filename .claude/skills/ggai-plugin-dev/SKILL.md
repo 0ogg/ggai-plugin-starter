@@ -26,6 +26,7 @@ description: GGAI Core 를 활용하거나 GGAI Stella Engine 과 연동하는 �
 | AI 호출 전반 (chat/스트리밍/generate/이미지/TTS/에이전트/도구/토큰/취소) | `docs/ggai-core-api.md` |
 | 스텔라 확장 탭에 설정 UI 추가 | `docs/stella-settings-panel.md` |
 | **스텔라 컨텍스트(전송본)에 텍스트 삽입**, **조작 버튼 추가**, 생성 완료 후 자동 실행, 로어북 선택 대체 | `docs/stella-extension-hooks.md` |
+| 내 확장의 AI 작업(번역/요약/분석)에 사용자 **로어북(용어집)** 붙이기 / 로어북 읽기 | `docs/stella-lorebook.md` |
 
 타입과 접근 헬퍼는 이미 있다:
 - `src/ggai-core-api.ts` — GGAI Core 공개 타입 전체 + `getGGAICore(app)`

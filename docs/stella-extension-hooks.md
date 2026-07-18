@@ -155,7 +155,14 @@ const unregister = stella.extensions.register({
 그대로 보인다(생성과 같은 조립 경로). 최종적으로 API 에 전송된 내용의 진실 소스는
 **GGAI Core 의 요청 로그**다 (`api.getRequestLog()` / Core 설정 탭 로그 화면).
 
-## `selectLorebooks` (고급)
+## 로어북(용어집) 활용
+
+로어북을 읽거나, 내 확장의 AI 작업에 사용자의 용어집을 붙이거나, 생성 본편의
+로어북 선택을 대체하는 방법은 **`stella-lorebook.md`** 에 따로 정리돼 있다.
+대부분의 확장은 로어북을 직접 만질 필요가 없다(컨텍스트 삽입은 위의 `custom`
+슬롯이 담당) — 그 판단 기준부터 그 문서에서 확인한다.
+
+### `selectLorebooks` (고급)
 
 기본 키워드 매칭을 통째로 대체한다. 여러 확장이 등록하면 마지막 등록만 적용되고
 경고 로그가 남는다. 반환값은 스텔라 로어북 스키마(`StellaLorebook[]`) 그대로여야

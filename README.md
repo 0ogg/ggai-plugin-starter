@@ -45,6 +45,7 @@ npm run build   # → main.js 생성
 | `docs/ggai-core-api.md` | Core API 전체 가이드 (채팅/스트리밍/이미지/TTS/에이전트/도구/토큰) |
 | `docs/stella-settings-panel.md` | 스텔라 확장 탭 설정 패널 규약 |
 | `docs/stella-extension-hooks.md` | 스텔라 생성 과정 개입(훅) 규약 |
+| `docs/stella-lorebook.md` | 스텔라 로어북(용어집) 활용 — 내 AI 작업에 붙이기 / 선택 대체 |
 | `.claude/skills/ggai-plugin-dev/SKILL.md` | AI 코딩 도구용 작업 규칙 (단일 진실 소스) |
 
 ## 필요한 것
