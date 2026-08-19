@@ -62,7 +62,11 @@ export interface StellaGenerationCompleteInput {
   nodeId: string;
   /** 생성된 가시 텍스트 */
   generatedText: string;
-  /** 생성 시작 지점(부모)까지의 본문 */
+  /**
+   * 생성 시작 지점(부모)까지의 **저장 원문** — 문자 오프셋 기준값이라 숨김 구간도
+   * 그대로 들어 있다. 위치 계산(내가 붙인 것이 본문 어디인지)에만 쓰고,
+   * **AI 에게 넘길 재료로는 쓰지 말 것** — 그 용도는 `plugin.getSessionBodyText(...)`.
+   */
   parentText: string;
   profile: unknown;
 }
@@ -96,6 +100,17 @@ export interface StellaContextInput {
   session: unknown;
   /** 컨텍스트를 만드는 지점(이어쓰기가 보낼 리프 노드 id) */
   leafId: string;
+  /**
+   * **이번 전송본이 실제로 보낼 이야기 본문.** 확장이 본문을 볼 일이 있으면 이 값을 쓴다.
+   *
+   * `session` 을 파고들어 본문을 직접 재구성하지 말 것 — 스텔라 본문은 노드 패치를
+   * 쌓아 만드는 구조라 밖에서 맞추기 어렵고, 맞춰도 사용자가 "AI 에게 숨김"으로
+   * 눈감겨 둔 구간이 딸려 들어간다(엔진은 안 보내는데 확장만 보게 된다).
+   * 이 값은 숨김이 이미 빠진 상태다.
+   */
+  bodyText: string;
+  /** 숨김 처리된 노드 id 집합 — 노드 단위로 걸러야 할 때만. 보통은 `bodyText` 로 충분. */
+  hiddenNodeIds: ReadonlySet<string>;
   settings: Record<string, unknown>;
 }
 
@@ -192,6 +207,21 @@ export interface StellaEngineApi {
     register(ext: StellaExtension): () => void;
     unregister(id: string): void;
   };
+  /**
+   * 세션 본문을 **AI 에게 보낼 수 있는 형태**로 가져온다 (훅 밖에서도 쓰는 본문 창구).
+   * 열려 있는 세션의 미저장 편집을 먼저 커밋하고, "AI 에게 숨김" 구간을 뺀 텍스트를 준다.
+   *
+   *  - `leafId` — 그 지점까지. 생략하면 현재 보고 있는 지점까지.
+   *  - `afterNodeId` — 그 노드 **이후 새로 진행된 부분만**(내 확장이 마지막으로 처리한
+   *    지점을 노드 id 로 기억해 두었다가 넘기면 된다). 지금 본문 기준이라, 사용자가
+   *    나중에 지우거나 고친 대목은 지워지고 고쳐진 채로 나온다.
+   *
+   * 세션을 못 읽으면 빈 문자열.
+   */
+  getSessionBodyText(
+    sessionFile: string,
+    opts?: { leafId?: string; afterNodeId?: string }
+  ): Promise<string>;
 }
 
 /**

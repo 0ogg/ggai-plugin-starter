@@ -43,6 +43,8 @@ async function buildGlossaryForTask(
   app: App,
   sessionFile: string,
   scanText: string,          // 내 작업 대상 본문 (번역 원문 등)
+                             // 세션 본문이라면 stella.getSessionBodyText(sessionFile) 로 받는다
+                             // — session 을 직접 조립하면 숨긴 구간이 딸려 온다
   myTaskPrompt: string,      // 내가 AI 에 보낼 작업 지침 전문
   lorebookIds: string[]      // 사용할 로어북 id (사용자가 고르게 한 값 등)
 ): Promise<string> {

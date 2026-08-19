@@ -59,10 +59,16 @@ description: GGAI Core 를 활용하거나 GGAI Stella Engine 과 연동하는 �
    버튼은 제목줄을 꺼 둔 PC 세션창 상단에도 스텔라가 미러 표시) 중에서 고른다
    (`docs/stella-extension-hooks.md` "조작 UI" 참조).
    세션 화면에 자체 버튼/툴바/패널/모달을 직접 붙이지 않는다.
-9. **스텔라 내부 데이터(session.json, scenario.json 등)를 직접 읽거나 고치지 않는다.**
+9. **이야기 본문은 스텔라가 준 것만 쓴다** — `contributeContext` 안에서는 입력의
+   `bodyText`, 훅 밖에서는 `stella.getSessionBodyText(sessionFile[, {leafId, afterNodeId}])`.
+   `session` 객체를 파고들어 본문을 조립하지 않는다: 본문은 노드 패치를 쌓아 만드는
+   구조라 밖에서 맞출 수 없고, 맞춰도 사용자가 "AI 에게 숨김"으로 감춰 둔 구간이
+   딸려 들어가 **감춘 내용이 AI 에게 되돌아간다.** `onGenerationComplete` 의
+   `parentText` 는 오프셋 기준 저장 원문(숨김 포함)이라 위치 계산 전용이다.
+10. **스텔라 내부 데이터(session.json, scenario.json 등)를 직접 읽거나 고치지 않는다.**
    공개 이음새(패널 저장 칸, 컨텍스트 기여, 조작 액션, 생성 완료 훅 입력값)로
    충분하지 않은 요구가 나오면 구현 전에 사용자에게 알리고 확인받는다.
-10. 사용자 노출 텍스트는 한국어, 코드 식별자·파일명은 영어.
+11. 사용자 노출 텍스트는 한국어, 코드 식별자·파일명은 영어.
 
 ## 완료 체크리스트
 

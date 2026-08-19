@@ -33,8 +33,9 @@ this.app.workspace.onLayoutReady(() => {
 
   const unregister = stella.extensions.register({
     id: "my-plugin:mood",  // 자기 플러그인 id 로 네임스페이스
-    async contributeContext({ sessionFile, session, leafId }): Promise<StellaCustomContext[]> {
+    async contributeContext({ sessionFile, bodyText, leafId }): Promise<StellaCustomContext[]> {
       // 매 생성·미리보기마다 호출된다. 넣을 게 없으면 빈 배열.
+      // bodyText = 이번에 실제로 보낼 이야기 본문 (숨김 구간 이미 제외).
       return [
         {
           slot: "custom",
@@ -51,6 +52,31 @@ this.app.workspace.onLayoutReady(() => {
   // unregister 를 보관했다가 onunload 에서 반드시 호출
 });
 ```
+
+### 이야기 본문 받기 — `bodyText` (직접 재구성 금지)
+
+확장이 가장 자주 필요로 하는 건 "지금까지의 이야기"다. **본문은 엔진이 준다.**
+
+- `contributeContext` 안에서는 입력의 `bodyText` — 이번 전송본이 실제로 보낼 본문.
+- 훅 밖(버튼, 명령, 타이머)에서는 `stella.getSessionBodyText(sessionFile)`.
+  마지막으로 처리한 노드 id 를 기억해 두었다면
+  `stella.getSessionBodyText(sessionFile, { afterNodeId })` 로 **그 이후 새로 진행된
+  부분만** 받을 수 있다(요약·스캔용).
+
+`session` 객체를 파고들어 본문을 직접 조립하지 말 것. 두 가지가 깨진다:
+
+1. 스텔라 본문은 노드마다 **패치(delta)** 를 쌓아 만든다 — 밖에서 맞추기 어렵고,
+   맞춰도 스텔라가 바뀌면 조용히 어긋난다.
+2. 사용자가 "AI 에게 숨김"(눈 감기기 / 빠른 답장 `/hide` `/comment`)으로 감춰 둔
+   구간이 딸려 들어간다. 엔진은 안 보내는데 내 확장만 보게 되고, 그게 컨텍스트로
+   되돌아가면 **사용자가 감춘 내용을 AI 가 알게 된다.** `bodyText` 와
+   `getSessionBodyText()` 는 이미 빠진 상태로 준다.
+
+노드 단위로 걸러야 하는 특수한 경우에만 `hiddenNodeIds`(숨김 노드 id 집합)를 쓴다.
+
+`onGenerationComplete` 의 `parentText` 는 **성격이 다르다** — 문자 오프셋 기준값
+(저장 원문)이라 숨김 구간이 그대로 들어 있다. "내가 붙인 것이 본문 어디인지" 위치
+계산에만 쓰고, AI 에게 넘길 재료로는 쓰지 않는다.
 
 ### 배치 규칙 (`position` — ST 로어북 position 의미 그대로)
 
@@ -146,7 +172,10 @@ const unregister = stella.extensions.register({
 - **에러는 격리된다** — 내 훅이 throw 해도 생성 저장이나 다른 확장을 막지 않는다.
   대신 조용히 콘솔 경고만 남으므로, 사용자에게 보여야 할 실패는 직접 Notice 등으로 알린다.
 - 입력: `sessionFile`(세션 경로), `nodeId`(새 AI 노드 id), `generatedText`(생성된
-  텍스트), `parentText`(생성 시작 지점까지의 본문), `profile`(생성에 쓴 프로필 요약).
+  텍스트), `parentText`(생성 시작 지점까지의 **저장 원문** — 오프셋 기준값, 숨김 포함),
+  `profile`(생성에 쓴 프로필 요약).
+- 이야기 본문이 필요하면 `parentText` 가 아니라
+  `stella.getSessionBodyText(sessionFile)` 를 쓴다 (위 "이야기 본문 받기" 참조).
 - 훅 안에서 AI 를 부를 때는 GGAI Core API(`getGGAICore`)를 직접 쓰면 된다.
 
 ## 미리보기와 진실 소스
